@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para Mily 💖</title>
+
+<style>
+body {
+  margin: 0;
+  background: black;
+  overflow: hidden;
+  font-family: 'Segoe UI', sans-serif;
+  text-align: center;
+  color: #ff69b4;
+}
+
+canvas {
+  display: block;
+}
+
+.mensagem {
+  position: absolute;
+  bottom: 15vh;
+  width: 100%;
+  font-size: clamp(1.2rem, 4vw, 2rem);
+  text-shadow: 0 0 15px #ff69b4;
+  padding: 0 15px;
+}
+
+.assinatura {
+  position: absolute;
+  bottom: 8vh;
+  width: 100%;
+  font-size: clamp(0.9rem, 3vw, 1.2rem);
+  color: #aaa;
+}
+
+.botao {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 15px 25px;
+  font-size: 1.2rem;
+  background: #ff1493;
+  border: none;
+  border-radius: 30px;
+  color: white;
+  cursor: pointer;
+  box-shadow: 0 0 20px #ff1493;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="canvas"></canvas>
+
+<button class="botao" onclick="iniciar()">Clique para abrir meu coração 💖</button>
+
+<div class="mensagem">
+Mily, você mora no centro do meu coração 💖
+</div>
+
+<div class="assinatura">
+— Luiz Bernardo
+</div>
+
+<audio id="music" src="musica.mp3" loop></audio>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+const music = document.getElementById("music");
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener("resize", resizeCanvas);
+
+let centerX = () => canvas.width / 2;
+let centerY = () => canvas.height / 2;
+
+const size = 10;
+let heartPoints = [];
+
+function generateHeart() {
+  heartPoints = [];
+  for (let t = 0; t < Math.PI * 2; t += 0.01) {
+    const x = size * 16 * Math.pow(Math.sin(t), 3);
+    const y = -size * (
+      13 * Math.cos(t) -
+      5 * Math.cos(2 * t) -
+      2 * Math.cos(3 * t) -
+      Math.cos(4 * t)
+    );
+    heartPoints.push({ x: centerX() + x, y: centerY() + y });
+  }
+}
+generateHeart();
+
+let progress = 0;
+const speed = 10;
+const trailLength = 60;
+
+let particles = [];
+let stars = [];
+let animar = false;
+
+for (let i = 0; i < 120; i++) {
+  stars.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    size: Math.random() * 2,
+    opacity: Math.random()
+  });
+}
+
+function createExplosion(x, y) {
+  for (let i = 0; i < 100; i++) {
+    particles.push({
+      x,
+      y,
+      dx: (Math.random() - 0.5) * 6,
+      dy: (Math.random() - 0.5) * 6,
+      life: 100
+    });
+  }
+}
+
+function animate() {
+
+  ctx.fillStyle = "rgba(0,0,0,0.9)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  stars.forEach(star => {
+    ctx.fillStyle = `rgba(255,255,255,${star.opacity})`;
+    ctx.fillRect(star.x, star.y, star.size, star.size);
+  });
+
+  if (animar) {
+
+    particles.forEach((p, index) => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255,105,180,0.8)";
+      ctx.fill();
+      p.x += p.dx;
+      p.y += p.dy;
+      p.life--;
+      if (p.life <= 0) particles.splice(index, 1);
+    });
+
+    for (let i = 0; i < trailLength; i++) {
+      const leftIndex = (progress - i + heartPoints.length) % heartPoints.length;
+      const rightIndex = (heartPoints.length - progress + i) % heartPoints.length;
+      const opacity = 1 - i / trailLength;
+
+      const leftPoint = heartPoints[leftIndex];
+      const rightPoint = heartPoints[rightIndex];
+
+      ctx.beginPath();
+      ctx.arc(leftPoint.x, leftPoint.y, 2.5, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255,105,180,${opacity})`;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(rightPoint.x, rightPoint.y, 2.5, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(0,191,255,${opacity})`;
+      ctx.fill();
+    }
+
+    progress += speed;
+
+    if (progress >= heartPoints.length) {
+      const meetPoint = heartPoints[0];
+      createExplosion(meetPoint.x, meetPoint.y);
+      progress = 0;
+    }
+  }
+
+  requestAnimationFrame(animate);
+}
+
+animate();
+
+function iniciar() {
+  animar = true;
+  music.play();
+  document.querySelector(".botao").style.display = "none";
+}
+</script>
+
+</body>
+</html>
